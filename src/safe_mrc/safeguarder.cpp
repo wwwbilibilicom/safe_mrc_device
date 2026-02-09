@@ -8,7 +8,8 @@
 
 #include "safe_mrc_device/safe_mrc/safeguarder.hpp"
 
-#include "chrono"
+#include <chrono>
+#include <thread>
 
 namespace safe_mrc {
 
@@ -72,7 +73,7 @@ int Safeguarder::refresh_all_states() {
       MRCFdkFrame frame;
 
       // Non-blocking pop: only process valid frames
-      if (rs485_serial_->popRxFrameLatest(id, frame)) {
+      if (rs485_serial_->popRxFrame(id, frame, 0)) {
         dev_collection.dispatch_frame_callback(frame);
         received_count++;
       }
@@ -80,6 +81,45 @@ int Safeguarder::refresh_all_states() {
   }
 
   return received_count;
+}
+
+void Safeguarder::start_auto_refresh(int refresh_rate_hz) {
+  if (auto_refresh_running_.load()) {
+    return;  // 已经在运行
+  }
+
+  refresh_interval_ = std::chrono::microseconds(1000000 / refresh_rate_hz);
+  auto_refresh_running_.store(true);
+  auto_refresh_thread_ = std::thread(&Safeguarder::auto_refresh_loop, this);
+}
+
+void Safeguarder::stop_auto_refresh() {
+  if (!auto_refresh_running_.load()) {
+    return;
+  }
+
+  auto_refresh_running_.store(false);
+  if (auto_refresh_thread_.joinable()) {
+    auto_refresh_thread_.join();
+  }
+}
+
+void Safeguarder::auto_refresh_loop() {
+  while (auto_refresh_running_.load()) {
+    auto start = std::chrono::steady_clock::now();
+
+    refresh_all_states();
+
+    auto elapsed = std::chrono::steady_clock::now() - start;
+    auto sleep_time = refresh_interval_ - elapsed;
+    if (sleep_time > std::chrono::microseconds(0)) {
+      std::this_thread::sleep_for(sleep_time);
+    }
+  }
+}
+
+Safeguarder::~Safeguarder() {
+  stop_auto_refresh();
 }
 
 }  // namespace safe_mrc

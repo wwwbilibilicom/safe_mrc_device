@@ -26,6 +26,7 @@ int main() {
     // Enable all MRCs
     std::cout << "\n=== Enabling MRCs ===" << std::endl;
     safeguarder.enable_all();
+    safeguarder.start_auto_refresh(1000);  // 启动1000Hz自动刷新线程
     std::this_thread::sleep_for(std::chrono::milliseconds(100));
 
 
@@ -48,7 +49,7 @@ int main() {
     for (int i = 0; i < 10; i++) {
       std::this_thread::sleep_for(std::chrono::milliseconds(1000));
       safeguarder.refresh_all_commands();
-      safeguarder.refresh_all_states();
+      // refresh_all_states 现在由后台线程自动调用
       // set print format
       std::cout << std::fixed
                 << std::setprecision(2);  // set decimal precision to 2
@@ -74,6 +75,7 @@ int main() {
       std::cout << std::string(88, '-') << std::endl << std::endl;
     }
     std::this_thread::sleep_for(std::chrono::milliseconds(100));
+    safeguarder.stop_auto_refresh();  // 停止自动刷新线程
     safeguarder.disable_all();
     std::this_thread::sleep_for(std::chrono::milliseconds(100));
   } catch (const std::exception& e) {

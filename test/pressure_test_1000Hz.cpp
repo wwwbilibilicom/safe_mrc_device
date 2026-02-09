@@ -43,6 +43,7 @@ int main() {
 
     // Enable all and set conservative rx timeout for slow ops
     safeguarder.enable_all();
+    safeguarder.start_auto_refresh(1000);  // 启动1000Hz自动刷新线程
     std::this_thread::sleep_for(std::chrono::milliseconds(100));
 
     // Maintain a safe command (FIX_LIMIT 0.0f) for all devices
@@ -62,7 +63,7 @@ int main() {
 
       // Refresh all device states
       safeguarder.refresh_all_commands();
-      safeguarder.refresh_all_states();
+      // refresh_all_states 现在由后台线程自动调用
 
       // Once per second, print a table of all device members
       if (++ticks % 1000 == 0) {
@@ -94,6 +95,7 @@ int main() {
     }
 
     std::cout << "\nStopping... disabling all devices." << std::endl;
+    safeguarder.stop_auto_refresh();  // 停止自动刷新线程
     safeguarder.disable_all();
     std::this_thread::sleep_for(std::chrono::milliseconds(100));
   } catch (const std::exception& e) {

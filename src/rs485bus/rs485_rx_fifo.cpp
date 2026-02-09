@@ -103,7 +103,8 @@ bool RS485RxFifo::pop_latest(MRCFdkFrame& out) {
   std::lock_guard<std::mutex> lk(mtx_);
   if (q_.empty()) return false;
   out = q_.back();   // Get the newest frame
-  q_.clear();        // Discard all older frames
+  q_.pop_back();    // Remove it from the queue
+  //q_.clear();        // Discard all older frames
   return true;
 }
 
