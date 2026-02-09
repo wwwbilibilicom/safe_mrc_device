@@ -62,6 +62,9 @@ public:
   /// Blocking pop by device ID (preserve other frames' order). Returns false on timeout.
   bool wait_and_pop_by_id(uint8_t id, MRCFdkFrame& out, int timeout_ms = 100);
 
+  /// Non-blocking pop latest: get the newest frame and discard all older ones.
+  bool pop_latest(MRCFdkFrame& out);
+
   /// Number of times the queue was full and the oldest frame was dropped.
   uint64_t overflow_drop_old_count() const;
 

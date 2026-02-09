@@ -99,6 +99,14 @@ bool RS485RxFifo::wait_and_pop_by_id(uint8_t id, MRCFdkFrame& out,
   }
 }
 
+bool RS485RxFifo::pop_latest(MRCFdkFrame& out) {
+  std::lock_guard<std::mutex> lk(mtx_);
+  if (q_.empty()) return false;
+  out = q_.back();   // Get the newest frame
+  q_.clear();        // Discard all older frames
+  return true;
+}
+
 uint64_t RS485RxFifo::overflow_drop_old_count() const {
   return overflow_drop_old_.load();
 }

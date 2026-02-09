@@ -117,6 +117,10 @@ bool RS485Serial::popRxFrame(uint8_t device_id, MRCFdkFrame& out_frame, int time
   return getOrCreateFifo(device_id).wait_and_pop(out_frame, timeout_ms);
 }
 
+bool RS485Serial::popRxFrameLatest(uint8_t device_id, MRCFdkFrame& out_frame) {
+  return getOrCreateFifo(device_id).pop_latest(out_frame);
+}
+
 // (Optional debug) Try to pop one frame and print it
 bool RS485Serial::printRxFrame(uint8_t device_id)
 {

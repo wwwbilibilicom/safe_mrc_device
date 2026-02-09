@@ -55,6 +55,7 @@ void SafeMRCRS485Device::parse_fdk_frame(MRCFdkFrame& frame) {
 
   mrc_.update_state(result.position, result.velocity, result.current,
                     result.collision, result.mode);
+  mrc_.get_com_monitor().recordReceive();
 }
 
 void SafeMRCRS485Device::callback(MRCFdkFrame& frame) {

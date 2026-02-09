@@ -72,7 +72,7 @@ int Safeguarder::refresh_all_states() {
       MRCFdkFrame frame;
 
       // Non-blocking pop: only process valid frames
-      if (rs485_serial_->popRxFrame(id, frame, 0)) {
+      if (rs485_serial_->popRxFrameLatest(id, frame)) {
         dev_collection.dispatch_frame_callback(frame);
         received_count++;
       }

@@ -55,7 +55,7 @@ enum class MRCMode{
     FREE,
     FIX_LIMIT,
     ADAPTATION,
-    DEBUG,
+    MRC_DEBUG,
     RESET,
     ZERO,
     REFRESH

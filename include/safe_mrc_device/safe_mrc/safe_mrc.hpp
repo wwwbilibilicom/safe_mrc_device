@@ -12,6 +12,7 @@
 #include <string>
 
 #include "safe_mrc_device/safe_mrc/safe_mrc_protocol.h"
+#include <safe_mrc_device/safe_mrc/safe_mrc_com_monitor.hpp>
 
 namespace safe_mrc {
 
@@ -41,8 +42,8 @@ class MRC {
         return "FIX_LIMIT";
       case MRCMode::ADAPTATION:
         return "ADAPTATION";
-      case MRCMode::DEBUG:
-        return "DEBUG";
+      case MRCMode::MRC_DEBUG:
+        return "MRC_DEBUG";
       case MRCMode::RESET:
         return "RESET";
       case MRCMode::ZERO:
@@ -57,6 +58,9 @@ class MRC {
   MRCMode get_mode() const { return mode_; }
   void set_enabled(bool enable);
 
+  // Communication monitor
+  SafeMRCComMonitor& get_com_monitor() { return com_monitor_; }
+
  private:
   bool enabled_;
 
@@ -68,6 +72,8 @@ class MRC {
   uint8_t rs485_id_;
 
   MRCType mrc_type_;
+
+  SafeMRCComMonitor com_monitor_;
 
  protected:
   void update_state(double q, double dq, double current, uint8_t collision_flag,

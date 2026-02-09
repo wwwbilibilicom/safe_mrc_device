@@ -51,6 +51,7 @@ class RS485Serial : public serial::Serial {
   bool pushTxFrame(const MRCCmdFrame& frame);
   bool printRxFrame(uint8_t device_id);
   bool popRxFrame(uint8_t device_id, MRCFdkFrame& out_frame, int timeout_ms = 0);
+  bool popRxFrameLatest(uint8_t device_id, MRCFdkFrame& out_frame);  ///< Get latest frame, discard older
   void printTxFrameHex(MRCCmdFrame &frame);
 
   void showRxRingBuffer();

@@ -76,6 +76,7 @@ void SafeMRCDeviceCollection::send_command_to_device(
       device->create_cmd_frame(static_cast<MRCMode>(cmd.mode), cmd.current_A);
   //   rs485_serial_.printf_frame((uint8_t*)&cmd_frame);
   rs485_serial_.pushTxFrame(cmd_frame);
+  device->get_mrc().get_com_monitor().recordSend();
 }
 
 std::vector<std::shared_ptr<SafeMRCRS485Device>>
